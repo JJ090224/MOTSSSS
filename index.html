@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Monthsary, My Love!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Georgia', 'Times New Roman', serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(rgba(139, 70, 70, 0.75), rgba(139, 70, 70, 0.75)), 
+                        url('photo1.jpeg') center/cover no-repeat;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* === PAGE BASE === */
+        .page {
+            min-height: 100vh;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            font-style: italic;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 1.5rem;
+        }
+
+        /* === PAGE 1: WELCOME === */
+        .cute-cat {
+            font-size: 5rem;
+            margin: 1rem 0;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .tap-hint {
+            font-size: 1rem;
+            opacity: 0.7;
+            margin-top: 1rem;
+            cursor: pointer;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            background: rgba(255,255,255,0.1);
+            transition: all 0.3s;
+        }
+
+        .tap-hint:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .decorations {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* === PAGE 2: DATE PASSCODE === */
+        .passcode-box {
+            background: rgba(159, 24, 152, 0);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        .passcode-display {
+            background: #d64864;
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-width: 240px;
+        }
+
+        .passcode-display span {
+            letter-spacing: 4px;
+            font-size: 1.2rem;
+            min-width: 80px;
+            text-align: left;
+        }
+
+        .passcode-display button {
+            background: white;
+            color: #d64864;
+            border: none;
+            border-radius: 4px;
+            width: 32px;
+            height: 32px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .attempts-text {
+            font-size: 0.9rem;
+            color: #fff;
+            margin-bottom: 1rem;
+            opacity: 0.85;
+        }
+
+        .lock-message {
+            color: #ffdddd;
+            background: rgba(180, 40, 40, 0.6);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+
+        .num-btn {
+            background: #d64864;
+            color: white;
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .num-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .num-btn:disabled {
+            background: #888;
+            cursor: not-allowed;
+            transform: none;
+            opacity: 0.6;
+        }
+
+        /* === PAGE 3: MAIN MENU === */
+        .options-container {
+            display: flex;
+            gap: 3rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .option-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 2rem 1.5rem;
+            width: 160px;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(6px);
+        }
+
+        .option-card:hover {
+            transform: translateY(-8px);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .option-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .option-label {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        /* === MODAL POPUP === */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: white;
+            color: #442222;
+            padding: 2rem;
+            border-radius: 16px;
+            max-width: 420px;
+            text-align: center;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 1rem;
+            color: #c05060;
+        }
+
+        .modal-content p {
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+
+        .close-btn {
+            background: #d64864;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .back-link {
+            margin-top: 2rem;
+            color: white;
+            opacity: 0.7;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============== PAGE 1: WELCOME ============== -->
+    <div id="page1" class="page active">
+        <h1>Happy Monthsary, My Love!</h1>
+        <p class="subtitle">Another Month Down, A Lifetime to Go</p>
+        
+        <div class="decorations">🌸 💖 ✨</div>
+        
+        <div class="cute-cat">🐱</div>
+        
+        <div class="tap-hint" onclick="goToPage(2)">
+            Tap Here ❤️
+        </div>
+    </div>
+
+    <!-- ============== PAGE 2: DATE PASSCODE ============== -->
+    <div id="page2" class="page">
+        <h1>Happy Monthsary, My Love!</h1>
+        <p class="subtitle">Enter Passcode</p>
+
+        <p class="attempts-text" id="attemptsText">Attempts remaining: <strong>3</strong> ❤️</p>
+        <div class="lock-message" id="lockMessage"></div>
+
+        <div class="passcode-box">
+            <div class="passcode-display">
+                <span id="codeDisplay">____</span>
+                <button onclick="clearCode()">&larr;</button>
+            </div>
+            
+            <div class="numpad" id="numpad">
+                <button class="num-btn" onclick="appendCode('1')">1</button>
+                <button class="num-btn" onclick="appendCode('2')">2</button>
+                <button class="num-btn" onclick="appendCode('3')">3</button>
+                <button class="num-btn" onclick="appendCode('4')">4</button>
+                <button class="num-btn" onclick="appendCode('5')">5</button>
+                <button class="num-btn" onclick="appendCode('6')">6</button>
+                <button class="num-btn" onclick="appendCode('7')">7</button>
+                <button class="num-btn" onclick="appendCode('8')">8</button>
+                <button class="num-btn" onclick="appendCode('9')">9</button>
+                <div></div>
+                <button class="num-btn" onclick="appendCode('0')">0</button>
+                <button class="num-btn" onclick="checkCode()">&gt;</button>
+            </div>
+        </div>
+
+        <div class="back-link" onclick="goToPage(1)">← Go Back</div>
+    </div>
+
+    <!-- ============== PAGE 3: MAIN MENU ============== -->
+    <div id="page3" class="page">
+        <h1>Happy Monthsary, My Love!</h1>
+        <p class="subtitle">Another Month Down, A Lifetime to Go</p>
+
+        <div class="options-container">
+            <div class="option-card" onclick="openModal('flowers')">
+                <div class="option-icon">💐</div>
+                <div class="option-label">Flowers for you</div>
+            </div>
+
+            <div class="option-card" onclick="openModal('letter')">
+                <div class="option-icon">💌</div>
+                <div class="option-label">My love letter</div>
+            </div>
+
+            <div class="option-card" onclick="openModal('song')">
+                <div class="option-icon">🧸</div>
+                <div class="option-label">A song for you</div>
+            </div>
+        </div>
+
+        <div class="back-link" onclick="goToPage(2)">← Enter Again</div>
+    </div>
+
+    <!-- ============== MODAL ============== -->
+    <div id="modalOverlay" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h2 id="modalTitle"></h2>
+            <p id="modalText"></p>
+            <button class="close-btn" onclick="closeModal()">Close ❤️</button>
+        </div>
+    </div>
+
+    <script>
+        // CHANGE THIS TO YOUR MONTHSARY DATE! Format example: 0604
+        const CORRECT_CODE = '0604'; 
+        let currentCode = '';
+        let attemptsLeft = 3;
+        let isLocked = false;
+        let countdownTimer = null;
+
+        // === PAGE NAVIGATION ===
+        function goToPage(num) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page' + num).classList.add('active');
+            currentCode = '';
+            updateCodeDisplay();
+            
+            // Reset attempts when going back to passcode page
+            if (num === 2 && !isLocked) {
+                resetAttempts();
+            }
+        }
+
+        // === ATTEMPTS & LOCKOUT LOGIC ===
+        function updateAttemptsDisplay() {
+            const attemptsText = document.getElementById('attemptsText');
+            if (attemptsLeft > 0) {
+                attemptsText.innerHTML = `Attempts remaining: <strong>${attemptsLeft}</strong> ❤️`;
+            } else {
+                attemptsText.innerHTML = '';
+            }
+        }
+
+        function resetAttempts() {
+            attemptsLeft = 3;
+            isLocked = false;
+            updateAttemptsDisplay();
+            document.getElementById('lockMessage').style.display = 'none';
+            toggleNumpad(true);
+        }
+
+        function toggleNumpad(enable) {
+            const buttons = document.querySelectorAll('#numpad .num-btn');
+            buttons.forEach(btn => btn.disabled = !enable);
+        }
+
+        function startLockoutTimer() {
+            isLocked = true;
+            toggleNumpad(false);
+            const lockMsg = document.getElementById('lockMessage');
+            lockMsg.style.display = 'block';
+            
+            let secondsLeft = 30;
+            lockMsg.innerHTML = `⏳ Too many wrong attempts. Please wait <strong>${secondsLeft}</strong> seconds...`;
+
+            countdownTimer = setInterval(() => {
+                secondsLeft--;
+                lockMsg.innerHTML = `⏳ Too many wrong attempts. Please wait <strong>${secondsLeft}</strong> seconds...`;
+                
+                if (secondsLeft <= 0) {
+                    clearInterval(countdownTimer);
+                    resetAttempts();
+                }
+            }, 1000);
+        }
+
+        // === PASSCODE LOGIC ===
+        function appendCode(digit) {
+            if (isLocked) return;
+            if (currentCode.length < 4) {
+                currentCode += digit;
+                updateCodeDisplay();
+            }
+        }
+
+        function clearCode() {
+            if (isLocked) return;
+            currentCode = '';
+            updateCodeDisplay();
+        }
+
+        function updateCodeDisplay() {
+            let display = '';
+            for (let i = 0; i < 4; i++) {
+                display += (currentCode[i] || '_') + ' ';
+            }
+            document.getElementById('codeDisplay').textContent = display;
+        }
+
+        function checkCode() {
+            if (isLocked) return;
+            
+            if (currentCode === CORRECT_CODE) {
+                goToPage(3);
+            } else {
+                attemptsLeft--;
+                updateAttemptsDisplay();
+                clearCode();
+                
+                if (attemptsLeft > 0) {
+                    alert(`Wrong date! ${attemptsLeft} attempt(s) remaining ❤️`);
+                } else {
+                    alert('Too many wrong attempts! Please wait 30 seconds ❤️');
+                    startLockoutTimer();
+                }
+            }
+        }
+
+        // === MODAL CONTENT ===
+        function openModal(type) {
+            const overlay = document.getElementById('modalOverlay');
+            const title = document.getElementById('modalTitle');
+            const text = document.getElementById('modalText');
+
+            if (type === 'flowers') {
+                title.textContent = '💐 Flowers for You';
+                text.innerHTML = 'Just like these flowers,<br>you bring beauty into my life every single day.<br><br>Thank you for blooming beside me.<br>I love you so much! 🌷❤️';
+            } else if (type === 'letter') {
+                title.textContent = '💌 My Love Letter';
+                text.innerHTML = `Six months ago, we started this beautiful journey together, and I’ve fallen in love with you a little more each day since then.
+
+You’ve shown me what it means to be truly cared for, understood, and loved. You bring out the best in me, and you make even the ordinary moments feel magical. Thank you for walking by my side, for listening to my heart, and for being my person.
+
+Six months is only a small chapter of our story, but it’s my favorite one so far. I’m so excited for everything that’s still ahead of us. No matter what comes our way, I know that as long as we’re together, everything will be okay.
+
+Happy 6th monthsary, my love.<br><br>Yours only,<br>Your cutie_jj ❤️`;
+            } else if (type === 'song') {
+                title.textContent = '🧸 A Song for You';
+                text.innerHTML = `"There's not many people i'd honestly say, and I don't mind loosing too"<br><br>You are my favorite melody. 🎵❤️<br><br>🎧 Play your special song here: <a href="https://drive.google.com/file/d/1dkvZlHWmU14AvQf6QHFd2aytHSYF08tI/view?usp=sharing" target="_blank">Click to Listen</a>`;
+            }
+
+            overlay.style.display = 'flex';
+        }
+
+        function closeModal(e) {
+            if (!e || e.target.id === 'modalOverlay') {
+                document.getElementById('modalOverlay').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
